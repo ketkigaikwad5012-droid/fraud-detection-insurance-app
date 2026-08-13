@@ -1,0 +1,19 @@
+.env
+__pycache__/
+*.pyc
+uploads/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Flutter generated files
+flutter_app/build/
+flutter_app/.dart_tool/
+flutter_app/android/.gradle/
+flutter_app/android/build/
+
+# Java crash/replay logs
+hs_err_pid*.log
+replay_pid*.log
