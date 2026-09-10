@@ -1,61 +1,54 @@
-"""
-clip_scorer.py
-Computes cosine similarity between a car damage image and
-claim text using OpenAI's CLIP model (no fine-tuning needed).
-"""
+# clip_scorer.py  —  Member 3
+# Computes image-text similarity using OpenAI CLIP
+# No training — out-of-the-box zero-shot similarity
 
 import torch
-import torch.nn.functional as F
-from PIL import Image
 from transformers import CLIPProcessor, CLIPModel
+from PIL import Image
 
 
 class CLIPScorer:
 
     def __init__(self):
-        model_name = "openai/clip-vit-base-patch32"
-        self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        print(f"Loading CLIP on {self.device}...")
-        self.processor = CLIPProcessor.from_pretrained(model_name)
-        self.model = CLIPModel.from_pretrained(model_name).to(self.device)
+        print("Loading CLIP...")
+        self.device    = "cuda" if torch.cuda.is_available() else "cpu"
+        self.model     = CLIPModel.from_pretrained(
+                             "openai/clip-vit-base-patch32"
+                         ).to(self.device)
+        self.processor = CLIPProcessor.from_pretrained(
+                             "openai/clip-vit-base-patch32"
+                         )
         self.model.eval()
-        print("CLIP ready.")
+        print(f"CLIP loaded on {self.device}")
 
-    def score(self, image_path: str, text: str) -> float:
+    def score(self, image_path: str, claim_text: str) -> float:
         """
-        Returns cosine similarity between image and text embeddings.
-        Output: float between 0.0 and 1.0
-          - High score (~0.8+) means image and text match well
-          - Low score (~0.2-) means they are inconsistent
+        Returns cosine similarity normalised to 0-1.
+        Higher = image and text agree  → likely genuine
+        Lower  = image and text differ → likely fraud
         """
-        image = Image.open(image_path).convert("RGB")
-
+        image  = Image.open(image_path).convert("RGB")
         inputs = self.processor(
-            text=[text],
+            text=[claim_text],
             images=image,
             return_tensors="pt",
             padding=True,
-            truncation=True,
-            max_length=77,
         )
         inputs = {k: v.to(self.device) for k, v in inputs.items()}
 
         with torch.no_grad():
-            outputs = self.model(
-                input_ids=inputs["input_ids"],
-                attention_mask=inputs["attention_mask"],
-                pixel_values=inputs["pixel_values"],
-                return_dict=True,
-            )
+            out = self.model(**inputs)
 
-            image_features = outputs.image_embeds
-            text_features = outputs.text_embeds
+        sim = torch.nn.functional.cosine_similarity(
+            out.image_embeds, out.text_embeds
+        ).item()
 
-            # Normalize to unit vectors then cosine similarity
-            image_features = F.normalize(image_features, dim=-1)
-            text_features = F.normalize(text_features, dim=-1)
-            similarity = (image_features * text_features).sum(dim=-1).item()
+        # cosine similarity is in [-1, 1] → normalise to [0, 1]
+        return round((sim + 1) / 2, 4)
 
-        # Map from [-1, 1] to [0, 1]
-        similarity_normalized = (similarity + 1) / 2
-        return round(float(similarity_normalized), 4)
+    def interpret(self, score: float) -> str:
+        if score >= 0.65:
+            return "High similarity — consistent with genuine claim"
+        elif score >= 0.45:
+            return "Medium similarity — requires further review"
+        return "Low similarity — image and text are inconsistent"

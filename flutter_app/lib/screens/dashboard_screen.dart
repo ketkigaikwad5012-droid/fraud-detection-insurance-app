@@ -39,8 +39,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final claims = await ApiService.getClaims();
       setState(() => _claims = claims);
     } catch (e) {
-      setState(() =>
-          _error = e.toString().replaceAll('Exception: ', ''));
+      setState(() => _error = e.toString().replaceAll('Exception: ', ''));
     } finally {
       setState(() => _loading = false);
     }
@@ -51,8 +50,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _claims.where((c) => c.fraudLabel == 'Fraudulent').length;
   int get _suspicious =>
       _claims.where((c) => c.fraudLabel == 'Suspicious').length;
-  int get _genuine =>
-      _claims.where((c) => c.fraudLabel == 'Genuine').length;
+  int get _genuine => _claims.where((c) => c.fraudLabel == 'Genuine').length;
 
   List<Claim> get _recentClaims => _claims.take(5).toList();
 
@@ -62,16 +60,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => ResultScreen(claim: detail),
-          ),
+          MaterialPageRoute(builder: (_) => ResultScreen(claim: detail)),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load claim: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Could not load claim: $e')));
       }
     }
   }
@@ -90,9 +86,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               SliverToBoxAdapter(
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF0F172A),
-                  ),
+                  decoration: const BoxDecoration(color: Color(0xFF0F172A)),
                   child: Row(
                     children: [
                       Container(
@@ -102,8 +96,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: const Color(0xFF1D4ED8),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.shield,
-                            color: Colors.white, size: 24),
+                        child: const Icon(
+                          Icons.shield,
+                          color: Colors.white,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -129,8 +126,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.logout,
-                            color: Color(0xFF64748B), size: 22),
+                        icon: const Icon(
+                          Icons.logout,
+                          color: Color(0xFF64748B),
+                          size: 22,
+                        ),
                         onPressed: () => _showLogoutDialog(),
                       ),
                     ],
@@ -244,15 +244,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         backendUrl: ApiService.baseUrl,
                       )
                     else if (_claims.isEmpty)
-                      _EmptyCard(
-                        onSubmit: () => widget.onNavigate(1),
-                      )
+                      _EmptyCard(onSubmit: () => widget.onNavigate(1))
                     else
                       ...(_recentClaims.map(
-                        (c) => _ClaimCard(
-                          claim: c,
-                          onTap: () => _openClaim(c),
-                        ),
+                        (c) => _ClaimCard(claim: c, onTap: () => _openClaim(c)),
                       )),
                   ]),
                 ),
@@ -268,17 +263,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16)),
-        title: const Text('Sign Out',
-            style: TextStyle(fontWeight: FontWeight.w700)),
-        content:
-            const Text('Are you sure you want to sign out?'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Sign Out',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        content: const Text('Are you sure you want to sign out?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel',
-                style: TextStyle(color: Color(0xFF6B7280))),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFF6B7280)),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -289,7 +286,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               backgroundColor: const Color(0xFFDC2626),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
               elevation: 0,
             ),
             child: const Text('Sign Out'),
@@ -354,13 +352,7 @@ class _StatCard extends StatelessWidget {
                   color: Color(0xFF111827),
                 ),
               ),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Color(0xFF6B7280),
-                ),
-              ),
+              const SizedBox.shrink(),
             ],
           ),
         ],
@@ -377,8 +369,18 @@ class _ClaimCard extends StatelessWidget {
 
   String _formatDate(DateTime dt) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}  '
         '${dt.hour.toString().padLeft(2, '0')}:'
@@ -474,8 +476,11 @@ class _EmptyCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.folder_open_outlined,
-              size: 48, color: Color(0xFFD1D5DB)),
+          const Icon(
+            Icons.folder_open_outlined,
+            size: 48,
+            color: Color(0xFFD1D5DB),
+          ),
           const SizedBox(height: 12),
           const Text(
             'No claims submitted yet',
@@ -488,8 +493,7 @@ class _EmptyCard extends StatelessWidget {
           const SizedBox(height: 6),
           const Text(
             'Submit your first claim to see results here',
-            style:
-                TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
+            style: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
@@ -499,7 +503,8 @@ class _EmptyCard extends StatelessWidget {
               backgroundColor: const Color(0xFF1D4ED8),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
               elevation: 0,
             ),
             child: const Text('Submit a Claim'),
@@ -532,8 +537,11 @@ class _ErrorCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.wifi_off_outlined,
-              size: 36, color: Color(0xFFDC2626)),
+          const Icon(
+            Icons.wifi_off_outlined,
+            size: 36,
+            color: Color(0xFFDC2626),
+          ),
           const SizedBox(height: 8),
           const Text(
             'Could not connect to backend',
@@ -558,7 +566,8 @@ class _ErrorCard extends StatelessWidget {
               backgroundColor: const Color(0xFFDC2626),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8),
+              ),
               elevation: 0,
             ),
           ),

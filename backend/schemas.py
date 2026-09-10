@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -15,7 +17,8 @@ class RegisterResponse(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    number_plate: str = Field(min_length=3, max_length=20)
+    name: Optional[str] = Field(default=None, min_length=2, max_length=150)
+    number_plate: Optional[str] = Field(default=None, min_length=3, max_length=20)
     password: str = Field(min_length=1, max_length=128)
 
 

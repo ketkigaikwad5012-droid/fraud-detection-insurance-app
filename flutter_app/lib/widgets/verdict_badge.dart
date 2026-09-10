@@ -4,11 +4,7 @@ class VerdictBadge extends StatelessWidget {
   final String label;
   final bool large;
 
-  const VerdictBadge({
-    super.key,
-    required this.label,
-    this.large = false,
-  });
+  const VerdictBadge({super.key, required this.label, this.large = false});
 
   Color get _bgColor {
     switch (label) {

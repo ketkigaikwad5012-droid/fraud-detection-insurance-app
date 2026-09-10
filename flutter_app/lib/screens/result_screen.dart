@@ -10,8 +10,18 @@ class ResultScreen extends StatelessWidget {
 
   String _formatDate(DateTime dt) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}  '
         '${dt.hour.toString().padLeft(2, '0')}:'
@@ -60,8 +70,11 @@ class ResultScreen extends StatelessWidget {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.arrow_back_ios,
-                              color: Color(0xFF60A5FA), size: 16),
+                          Icon(
+                            Icons.arrow_back_ios,
+                            color: Color(0xFF60A5FA),
+                            size: 16,
+                          ),
                           Text(
                             'Back',
                             style: TextStyle(
@@ -110,7 +123,6 @@ class ResultScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-
                   // Verdict banner
                   Container(
                     width: double.infinity,
@@ -118,9 +130,7 @@ class ResultScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: _verdictBg,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: _verdictColor.withOpacity(0.3),
-                      ),
+                      border: Border.all(color: _verdictColor.withOpacity(0.3)),
                     ),
                     child: Row(
                       children: [
@@ -128,8 +138,8 @@ class ResultScreen extends StatelessWidget {
                           claim.fraudLabel == 'Genuine'
                               ? Icons.check_circle
                               : claim.fraudLabel == 'Suspicious'
-                                  ? Icons.warning_amber_rounded
-                                  : Icons.dangerous,
+                              ? Icons.warning_amber_rounded
+                              : Icons.dangerous,
                           color: _verdictColor,
                           size: 32,
                         ),
@@ -142,8 +152,8 @@ class ResultScreen extends StatelessWidget {
                                 claim.fraudLabel == 'Genuine'
                                     ? 'Claim Appears Genuine'
                                     : claim.fraudLabel == 'Suspicious'
-                                        ? 'Claim Requires Review'
-                                        : 'Fraudulent Claim Detected',
+                                    ? 'Claim Requires Review'
+                                    : 'Fraudulent Claim Detected',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -155,8 +165,8 @@ class ResultScreen extends StatelessWidget {
                                 claim.fraudLabel == 'Genuine'
                                     ? 'No significant contradictions found between image and claim.'
                                     : claim.fraudLabel == 'Suspicious'
-                                        ? 'Minor inconsistencies detected. Manual review recommended.'
-                                        : 'Significant contradictions detected between image and claim.',
+                                    ? 'Minor inconsistencies detected. Manual review recommended.'
+                                    : 'Significant contradictions detected between image and claim.',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: Color(0xFF6B7280),
@@ -179,43 +189,56 @@ class ResultScreen extends StatelessWidget {
                       color: claim.fraudLabel == 'Genuine'
                           ? const Color(0xFF166534)
                           : claim.fraudLabel == 'Suspicious'
-                              ? const Color(0xFF9A3412)
-                              : const Color(0xFF7F1D1D),
+                          ? const Color(0xFF9A3412)
+                          : const Color(0xFF7F1D1D),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Row(children: [
-                      Icon(
-                        claim.fraudLabel == 'Genuine'
-                            ? Icons.thumb_up
-                            : claim.fraudLabel == 'Suspicious'
-                                ? Icons.person_search
-                                : Icons.block,
-                        color: Colors.white, size: 28,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            claim.fraudLabel == 'Genuine'
-                                ? 'Claim Can Be Approved'
-                                : claim.fraudLabel == 'Suspicious'
+                    child: Row(
+                      children: [
+                        Icon(
+                          claim.fraudLabel == 'Genuine'
+                              ? Icons.thumb_up
+                              : claim.fraudLabel == 'Suspicious'
+                              ? Icons.person_search
+                              : Icons.block,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                claim.fraudLabel == 'Genuine'
+                                    ? 'Claim Can Be Approved'
+                                    : claim.fraudLabel == 'Suspicious'
                                     ? 'Manual Review Required'
                                     : 'Claim Rejected',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            claim.fraudLabel == 'Genuine'
-                                ? 'No fraud detected. This claim is valid and can be approved for settlement.'
-                                : claim.fraudLabel == 'Suspicious'
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                claim.fraudLabel == 'Genuine'
+                                    ? 'No fraud detected. This claim is valid and can be approved for settlement.'
+                                    : claim.fraudLabel == 'Suspicious'
                                     ? 'Minor inconsistencies found. Assign to a surveyor for physical inspection before approval.'
                                     : 'Significant fraud indicators detected. This claim should be rejected and flagged for investigation.',
-                            style: const TextStyle(fontSize: 12, color: Colors.white70, height: 1.4),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white70,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      )),
-                    ]),
+                        ),
+                      ],
+                    ),
                   ),
                   Container(
                     width: double.infinity,
@@ -247,18 +270,21 @@ class ResultScreen extends StatelessWidget {
                           const SizedBox(height: 16),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF8FAFC),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.compare_arrows,
-                                    size: 16,
-                                    color: Color(0xFF6B7280)),
+                                const Icon(
+                                  Icons.compare_arrows,
+                                  size: 16,
+                                  color: Color(0xFF6B7280),
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Image–Text Similarity: '
@@ -310,33 +336,44 @@ class ResultScreen extends StatelessWidget {
                         // Table header
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 10),
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
                           color: const Color(0xFFF8FAFC),
                           child: const Row(
                             children: [
                               Expanded(
                                 flex: 2,
-                                child: Text('Field',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF6B7280))),
+                                child: Text(
+                                  'Field',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                ),
                               ),
                               Expanded(
                                 flex: 3,
-                                child: Text('📷  Image Shows',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF6B7280))),
+                                child: Text(
+                                  '📷  Image Shows',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                ),
                               ),
                               Expanded(
                                 flex: 3,
-                                child: Text('📝  Claim States',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF6B7280))),
+                                child: Text(
+                                  '📝  Claim States',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -394,16 +431,14 @@ class ResultScreen extends StatelessWidget {
                           (reason) => Padding(
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Row(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Icon(
                                   reason.contains('No contradiction')
                                       ? Icons.check_circle_outline
                                       : Icons.warning_amber_outlined,
                                   size: 18,
-                                  color: reason
-                                          .contains('No contradiction')
+                                  color: reason.contains('No contradiction')
                                       ? const Color(0xFF16A34A)
                                       : const Color(0xFFEA580C),
                                 ),
@@ -413,8 +448,7 @@ class ResultScreen extends StatelessWidget {
                                     reason,
                                     style: TextStyle(
                                       fontSize: 13,
-                                      color: reason.contains(
-                                              'No contradiction')
+                                      color: reason.contains('No contradiction')
                                           ? const Color(0xFF16A34A)
                                           : const Color(0xFF374151),
                                       height: 1.4,
@@ -465,7 +499,8 @@ class ResultScreen extends StatelessWidget {
                               color: const Color(0xFFF8FAFC),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                  color: const Color(0xFFE5E7EB)),
+                                color: const Color(0xFFE5E7EB),
+                              ),
                             ),
                             child: Text(
                               claim.claimText!,
@@ -529,40 +564,43 @@ class ResultScreen extends StatelessWidget {
                             ),
                           ),
                           child: claim.heatmapUrl != null
-                               ? ClipRRect(
-                                   borderRadius: BorderRadius.circular(10),
-                                   child: Image.network(
-                                     claim.heatmapUrl!,
-                                     fit: BoxFit.cover,
-                                     errorBuilder: (context, error, stackTrace) {
-                                       return const Center(
-                                         child: Text(
-                                           'Heatmap could not be loaded',
-                                           style: TextStyle(
-                                             fontSize: 12,
-                                             color: Color(0xFF9CA3AF),
-                                           ),
-                                         ),
-                                       );
-                                     },
-                                   ),
-                                 )
-                               : const Column(
-                                   mainAxisAlignment: MainAxisAlignment.center,
-                                   children: [
-                                     Icon(Icons.thermostat_outlined,
-                                         size: 40, color: Color(0xFFD1D5DB)),
-                                     SizedBox(height: 8),
-                                     Text(
-                                       'Grad-CAM heatmap not available',
-                                       style: TextStyle(
-                                         fontSize: 13,
-                                         fontWeight: FontWeight.w600,
-                                         color: Color(0xFF9CA3AF),
-                                       ),
-                                     ),
-                                   ],
-                                 ),
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.network(
+                                    claim.heatmapUrl!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return const Center(
+                                        child: Text(
+                                          'Heatmap could not be loaded',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF9CA3AF),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                )
+                              : const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.thermostat_outlined,
+                                      size: 40,
+                                      color: Color(0xFFD1D5DB),
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'Grad-CAM heatmap not available',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF9CA3AF),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                         ),
                       ],
                     ),
@@ -620,19 +658,16 @@ class _ComparisonRow extends StatelessWidget {
   });
 
   bool get _matches =>
-      (imageVal ?? '').toLowerCase() ==
-      (claimVal ?? '').toLowerCase();
+      (imageVal ?? '').toLowerCase() == (claimVal ?? '').toLowerCase();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         border: isLast
             ? null
-            : const Border(
-                bottom: BorderSide(color: Color(0xFFF1F5F9))),
+            : const Border(bottom: BorderSide(color: Color(0xFFF1F5F9))),
       ),
       child: Row(
         children: [
@@ -649,17 +684,11 @@ class _ComparisonRow extends StatelessWidget {
           ),
           Expanded(
             flex: 3,
-            child: _ValueChip(
-              value: imageVal ?? '—',
-              isMatch: _matches,
-            ),
+            child: _ValueChip(value: imageVal ?? '—', isMatch: _matches),
           ),
           Expanded(
             flex: 3,
-            child: _ValueChip(
-              value: claimVal ?? '—',
-              isMatch: _matches,
-            ),
+            child: _ValueChip(value: claimVal ?? '—', isMatch: _matches),
           ),
         ],
       ),
@@ -676,17 +705,12 @@ class _ValueChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: isMatch
-            ? const Color(0xFFF0FDF4)
-            : const Color(0xFFFEF2F2),
+        color: isMatch ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isMatch
-              ? const Color(0xFFBBF7D0)
-              : const Color(0xFFFECACA),
+          color: isMatch ? const Color(0xFFBBF7D0) : const Color(0xFFFECACA),
         ),
       ),
       child: Text(
@@ -694,9 +718,7 @@ class _ValueChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: isMatch
-              ? const Color(0xFF15803D)
-              : const Color(0xFFB91C1C),
+          color: isMatch ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
         ),
         textAlign: TextAlign.center,
       ),

@@ -9,7 +9,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _plateController = TextEditingController();
+  final _nameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _loading = false;
   bool _obscure = true;
@@ -17,13 +17,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _plateController.dispose();
+    _nameController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _login() async {
-    if (_plateController.text.trim().isEmpty ||
+    if (_nameController.text.trim().isEmpty ||
         _passwordController.text.isEmpty) {
       setState(() => _error = 'Please fill in all fields.');
       return;
@@ -36,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final user = await ApiService.login(
-        _plateController.text.trim(),
+        _nameController.text.trim(),
         _passwordController.text,
       );
       if (mounted) {
@@ -126,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 4),
                       const Text(
-                        'Use your registered number plate',
+                        'Use your registered name',
                         style: TextStyle(
                             fontSize: 12, color: Color(0xFF6B7280)),
                       ),
@@ -162,9 +162,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 16),
                       ],
 
-                      // Number plate
+                      // Name
                       const Text(
-                        'Number Plate',
+                        'Name',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -173,14 +173,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 6),
                       TextField(
-                        controller: _plateController,
-                        textCapitalization: TextCapitalization.characters,
+                        controller: _nameController,
+                        textCapitalization: TextCapitalization.words,
                         decoration: InputDecoration(
-                          hintText: 'e.g. MH12AB1234',
+                          hintText: 'e.g. John Doe',
                           hintStyle:
                               const TextStyle(color: Color(0xFF9CA3AF)),
                           prefixIcon: const Icon(
-                              Icons.directions_car_outlined,
+                              Icons.person_outline,
                               size: 20,
                               color: Color(0xFF6B7280)),
                           border: OutlineInputBorder(

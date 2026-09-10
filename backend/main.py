@@ -105,19 +105,27 @@ def register_user(user_data: RegisterRequest, db: Session = Depends(get_db)):
 
 @app.post("/login", response_model=LoginResponse)
 def login_user(login_data: LoginRequest, db: Session = Depends(get_db)):
-    number_plate = login_data.number_plate.upper().replace(" ", "")
+    login_name = login_data.name.strip() if login_data.name else None
+    login_plate = login_data.number_plate.upper().replace(" ", "") if login_data.number_plate else None
 
-    user = (
-        db.query(User)
-        .filter(User.number_plate == number_plate)
-        .first()
-    )
+    user = None
+    if login_name:
+        user = (
+            db.query(User)
+            .filter(User.name.ilike(login_name))
+            .first()
+        )
+    if not user and login_plate:
+        user = (
+            db.query(User)
+            .filter(User.number_plate == login_plate)
+            .first()
+        )
 
-    # Wrong number plate OR wrong password → same generic error (security)
     if not user or not verify_password(login_data.password, user.password_hash):
         raise HTTPException(
             status_code=401,
-            detail="Invalid number plate or password."
+            detail="Invalid name or password."
         )
 
     return {

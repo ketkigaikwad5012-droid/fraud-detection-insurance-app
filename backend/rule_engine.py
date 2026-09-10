@@ -1,82 +1,104 @@
-"""
-rule_engine.py
-Explicit rule-based fraud detection using structured outputs
-from Member 1 (image) and Member 2 (text).
-"""
+# rule_engine.py  —  Member 3
+# Pure rule-based fraud detection using structured labels
+# Called by fraud_detector.py
 
-SEVERITY_RANK = {"low": 0, "medium": 1, "high": 2, "total": 3}
+SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3, "total": 4}
+
+TYPE_RANK = {
+    "none": 0, "scratch": 1, "dent": 2,
+    "broken": 3, "shattered": 4,
+    "collision": 4, "total_loss": 5, "fire": 5, "flood": 5,
+}
 
 
-def apply_fraud_rules(image_output: dict, text_output: dict) -> dict:
+def apply_fraud_rules(image_output, text_output):
     """
-    Compares structured image and text outputs and returns
-    a list of flag strings and a rule_score 0-100.
-    """
-    flags = []
+    INPUT:
+        image_output — dict from Member 1 analyze_image()
+        text_output  — dict from Member 2 analyze_text()
 
-    img_severity  = image_output.get("severity", "low")
-    txt_severity  = text_output.get("claimed_severity", "low")
-    img_location  = image_output.get("location", "front")
-    txt_location  = text_output.get("claimed_location", "front")
-    img_damage    = image_output.get("damage_type", "none")
-    txt_damage    = text_output.get("claimed_damage", "none")
+    OUTPUT:
+        {
+          "flags"     : list of plain-English reason strings,
+          "rule_score": int 0-100,
+          "num_flags" : int
+        }
+    """
+    flags      = []
+    rule_score = 0
+
+    img_sev = SEVERITY_RANK.get(image_output["severity"], 0)
+    txt_sev = SEVERITY_RANK.get(text_output["claimed_severity"], 0)
+    gap     = txt_sev - img_sev
 
     # Rule 1 — severity mismatch
-    img_rank = SEVERITY_RANK.get(img_severity, 0)
-    txt_rank = SEVERITY_RANK.get(txt_severity, 0)
-    if txt_rank - img_rank >= 2:
+    if gap == 1:
         flags.append(
-            f"Severity mismatch: image={img_severity}, claimed={txt_severity}"
+            f"Minor severity exaggeration: image shows {image_output['severity']} "
+            f"but {text_output['claimed_severity']} severity claimed"
         )
-    elif txt_rank > img_rank:
+        rule_score += 20
+
+    elif gap == 2:
         flags.append(
-            f"Severity exaggeration: image={img_severity}, claimed={txt_severity}"
+            f"Significant severity mismatch: image shows {image_output['severity']} "
+            f"damage but {text_output['claimed_severity']} severity claimed"
         )
+        rule_score += 45
+
+    elif gap >= 3:
+        flags.append(
+            f"Extreme severity mismatch: image shows {image_output['severity']} "
+            f"damage but total loss claimed"
+        )
+        rule_score += 65
 
     # Rule 2 — location mismatch
-    if img_location != txt_location:
+    if image_output["location"] != text_output["claimed_location"]:
         flags.append(
-            f"Location mismatch: image={img_location}, claimed={txt_location}"
+            f"Location mismatch: damage visible on {image_output['location']} "
+            f"but {text_output['claimed_location']} damage claimed"
         )
+        rule_score += 25
 
     # Rule 3 — damage type mismatch
-    minor_damage = {"scratch", "dent"}
-    major_claim  = {"collision", "flood", "fire", "total_loss"}
+    img_type_rank = TYPE_RANK.get(image_output["damage_type"], 0)
+    txt_type_rank = TYPE_RANK.get(text_output["claimed_damage"], 0)
 
-    if img_damage in minor_damage and txt_damage in major_claim:
+    if txt_type_rank > img_type_rank + 1:
         flags.append(
-            f"Type mismatch: image shows {img_damage}, "
-            f"{txt_damage} claimed"
+            f"Damage type mismatch: image shows {image_output['damage_type']} "
+            f"but {text_output['claimed_damage']} claimed"
         )
-    elif img_damage == "none":
-        flags.append("No damage visible in image but claim filed")
+        rule_score += 30
 
-    # Rule 4 — no damage + high severity
-    if img_damage == "none" and txt_rank >= 2:
+    # Rule 4 — no damage visible
+    if image_output["damage_type"] == "none":
         flags.append(
-            "Critical: no visible damage but high severity claimed"
+            "No visible damage detected in submitted image but a claim was filed"
         )
+        rule_score += 55
 
-    # rule_score: 0-100 based on number and severity of flags
-    if len(flags) == 0:
-        rule_score = 0
-    elif len(flags) == 1:
-        rule_score = 35
-    elif len(flags) == 2:
-        rule_score = 65
-    else:
-        rule_score = 90
+    # Rule 5 — low image model confidence
+    if image_output["confidence"] < 0.50:
+        flags.append(
+            f"Low image analysis confidence ({image_output['confidence']:.2f}) "
+            f"— image may be unclear, blurry, or misleading"
+        )
+        rule_score += 10
+
+    rule_score = min(rule_score, 100)
 
     return {
-        "flags":      flags,
+        "flags"     : flags,
         "rule_score": rule_score,
+        "num_flags" : len(flags),
     }
 
 
-def rule_verdict(rule_result: dict) -> str:
-    score = rule_result["rule_score"]
-    if score >= 60:
+def rule_verdict(rule_score):
+    if rule_score >= 60:
         return "Fraudulent"
-    elif score >= 30:
+    elif rule_score >= 25:
         return "Suspicious"
     return "Genuine"

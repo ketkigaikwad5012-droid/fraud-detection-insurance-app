@@ -43,9 +43,9 @@ class ApiService {
     throw Exception('Unable to reach backend. Ensure backend is running and reachable from the device.');
   }
 
-  static Future<User> login(String numberPlate, String password) async {
+  static Future<User> login(String name, String password) async {
     final response = await _tryPost('/login', headers: {'Content-Type': 'application/json'}, body: jsonEncode({
-      'number_plate': numberPlate.trim().toUpperCase(),
+      'name': name.trim(),
       'password': password,
     }));
 
