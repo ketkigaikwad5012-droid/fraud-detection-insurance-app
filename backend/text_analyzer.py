@@ -1,6 +1,7 @@
 import os
 import argparse
 import json
+import re
 import numpy as np
 import pandas as pd
 import torch
@@ -17,7 +18,6 @@ from sklearn.metrics import (
     accuracy_score,
 )
 from sklearn.utils.class_weight import compute_class_weight
-import spacy
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -396,9 +396,6 @@ def extract_key_phrases(text: str) -> list:
     Extracts insurance-relevant keywords using spaCy.
     Returns list of matched phrases for Member 3's output dict.
     """
-    nlp = spacy.load("en_core_web_sm")
-    doc = nlp(text.lower())
-
     vehicle_parts = {
         "bumper", "hood", "trunk", "door", "fender", "windshield",
         "headlight", "taillight", "roof", "panel", "chassis", "frame"
@@ -412,26 +409,11 @@ def extract_key_phrases(text: str) -> list:
         "catastrophic", "moderate", "significant", "devastating"
     }
 
-    found = []
-    for token in doc:
-        word = token.lemma_
-        if word in vehicle_parts or word in incident_words or word in intensity_words:
-            found.append(token.text)
-
-    # Also grab noun chunks (e.g. "front bumper", "rear collision")
-    for chunk in doc.noun_chunks:
-        if any(w in chunk.text for w in vehicle_parts | incident_words):
-            found.append(chunk.text)
-
-    # Deduplicate while preserving order
-    seen = set()
-    unique = []
-    for item in found:
-        if item not in seen:
-            seen.add(item)
-            unique.append(item)
-
-    return unique
+    words = re.findall(r"[a-z]+", text.lower())
+    return list(dict.fromkeys(
+        word for word in words
+        if word in vehicle_parts | incident_words | intensity_words
+    ))
 
 
 # ─────────────────────────────────────────────────────────────

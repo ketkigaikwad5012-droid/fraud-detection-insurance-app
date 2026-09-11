@@ -14,6 +14,17 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _loading = false;
   bool _obscure = true;
   String? _error;
+  String _role = 'user';
+  bool _roleLoaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_roleLoaded) {
+      _role = (ModalRoute.of(context)?.settings.arguments as String?) ?? 'user';
+      _roleLoaded = true;
+    }
+  }
 
   @override
   void dispose() {
@@ -38,6 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final user = await ApiService.login(
         _nameController.text.trim(),
         _passwordController.text,
+        role: _role,
       );
       if (mounted) {
         Navigator.pushReplacementNamed(context, '/home', arguments: user);
@@ -81,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: Colors.white, size: 42),
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'AutoShield',
                   style: TextStyle(
                     fontSize: 26,
@@ -90,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Insurance Fraud Detection',
                   style: TextStyle(
                     fontSize: 13,
@@ -116,8 +128,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Sign In',
+                      Text(
+                        _role == 'company' ? 'Company Sign In' : 'Sign In',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
@@ -125,8 +137,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Use your registered name',
+                      Text(
+                        _role == 'company'
+                            ? 'Sign in to your insurance company account'
+                            : 'Use your registered name or plate',
                         style: TextStyle(
                             fontSize: 12, color: Color(0xFF6B7280)),
                       ),
@@ -310,8 +324,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: Color(0xFF64748B), fontSize: 13),
                     ),
                     GestureDetector(
-                      onTap: () =>
-                          Navigator.pushNamed(context, '/register'),
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            '/register',
+                            arguments: _role,
+                          ),
                       child: const Text(
                         'Register here',
                         style: TextStyle(

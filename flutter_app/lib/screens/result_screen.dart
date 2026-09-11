@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import '../models/claim.dart';
 import '../widgets/verdict_badge.dart';
 import '../widgets/risk_gauge.dart';
+import '../services/api_service.dart';
 
 class ResultScreen extends StatelessWidget {
   final Claim claim;
+  final bool showHeatmap;
 
-  const ResultScreen({super.key, required this.claim});
+  const ResultScreen({
+    super.key,
+    required this.claim,
+    this.showHeatmap = true,
+  });
 
   String _formatDate(DateTime dt) {
     final months = [
@@ -26,6 +32,44 @@ class ResultScreen extends StatelessWidget {
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}  '
         '${dt.hour.toString().padLeft(2, '0')}:'
         '${dt.minute.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _reviewClaim(BuildContext context, bool approve) async {
+    if (approve) {
+      await ApiService.approveClaim(claim.id);
+    } else {
+      final reasonController = TextEditingController();
+      final reason = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Reject claim'),
+          content: TextField(
+            controller: reasonController,
+            maxLines: 4,
+            decoration: const InputDecoration(hintText: 'Enter rejection reason'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, reasonController.text.trim()),
+              child: const Text('Reject'),
+            ),
+          ],
+        ),
+      );
+      reasonController.dispose();
+      if (reason == null || reason.isEmpty) return;
+      await ApiService.rejectClaim(claim.id, reason);
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(approve ? 'Claim approved' : 'Claim rejected')),
+      );
+      Navigator.pop(context);
+    }
   }
 
   Color get _verdictColor {
@@ -237,6 +281,42 @@ class ResultScreen extends StatelessWidget {
                             ],
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: claim.status.toUpperCase() == 'APPROVED'
+                          ? const Color(0xFFF0FDF4)
+                          : claim.status.toUpperCase() == 'REJECTED'
+                              ? const Color(0xFFFEF2F2)
+                              : const Color(0xFFFFFBEB),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Claim status: ${claim.status}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                        if (claim.rejectionReason != null) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            'Reason: ${claim.rejectionReason}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF7F1D1D),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -526,6 +606,7 @@ class ResultScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                   ],
 
+                  if (showHeatmap) ...[
                   // Heatmap placeholder
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -607,6 +688,33 @@ class ResultScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 24),
+                  ],
+
+                  if (ApiService.currentUser?.isCompany ?? false) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _reviewClaim(context, false),
+                            icon: const Icon(Icons.close),
+                            label: const Text('Reject'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFDC2626),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => _reviewClaim(context, true),
+                            icon: const Icon(Icons.check),
+                            label: const Text('Approve'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
 
                   // Done button
                   SizedBox(

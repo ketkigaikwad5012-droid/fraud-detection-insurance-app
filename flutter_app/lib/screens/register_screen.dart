@@ -11,6 +11,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _plateController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   bool _loading = false;
@@ -18,11 +19,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscureConfirm = true;
   String? _error;
   String? _success;
+  String _role = 'user';
+  bool _roleLoaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_roleLoaded) {
+      _role = (ModalRoute.of(context)?.settings.arguments as String?) ?? 'user';
+      _roleLoaded = true;
+    }
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _plateController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
@@ -31,7 +44,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _register() async {
     // Basic validation
     if (_nameController.text.trim().isEmpty ||
-        _plateController.text.trim().isEmpty ||
+        (_role == 'user' && _plateController.text.trim().isEmpty) ||
         _passwordController.text.isEmpty ||
         _confirmController.text.isEmpty) {
       setState(() => _error = 'Please fill in all fields.');
@@ -59,6 +72,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _nameController.text.trim(),
         _plateController.text.trim(),
         _passwordController.text,
+        email: _emailController.text.trim(),
+        role: _role,
       );
       if (mounted) {
         setState(() => _success =
@@ -174,8 +189,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       color: Colors.white, size: 38),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Create Account',
+                Text(
+                  _role == 'company'
+                      ? 'Register Company'
+                      : 'Create Account',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -183,8 +200,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Register your vehicle to submit claims',
+                Text(
+                  _role == 'company'
+                      ? 'Create your insurance company account'
+                      : 'Register your vehicle to submit claims',
                   style: TextStyle(
                       fontSize: 13, color: Color(0xFF64748B)),
                 ),
@@ -274,12 +293,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         capitalization: TextCapitalization.words,
                       ),
                       const SizedBox(height: 14),
+                      if (_role == 'user') ...[
+                        _buildField(
+                          label: 'Vehicle Number Plate',
+                          controller: _plateController,
+                          hint: 'e.g. MH12AB1234',
+                          icon: Icons.directions_car_outlined,
+                          capitalization: TextCapitalization.characters,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                       _buildField(
-                        label: 'Vehicle Number Plate',
-                        controller: _plateController,
-                        hint: 'e.g. MH12AB1234',
-                        icon: Icons.directions_car_outlined,
-                        capitalization: TextCapitalization.characters,
+                        label: 'Email Address',
+                        controller: _emailController,
+                        hint: 'you@example.com',
+                        icon: Icons.email_outlined,
                       ),
                       const SizedBox(height: 14),
                       _buildField(

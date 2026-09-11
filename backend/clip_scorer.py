@@ -33,6 +33,8 @@ class CLIPScorer:
             images=image,
             return_tensors="pt",
             padding=True,
+            truncation=True,
+            max_length=77,
         )
         inputs = {k: v.to(self.device) for k, v in inputs.items()}
 

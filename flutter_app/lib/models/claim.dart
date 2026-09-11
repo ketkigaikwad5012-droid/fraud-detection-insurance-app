@@ -14,6 +14,11 @@ class Claim {
   final String? claimText;
   final String? imageUrl;
   final String? heatmapUrl;
+  final String status;
+  final String? rejectionReason;
+  final DateTime? reviewedAt;
+  final String? documentUrl;
+  final String? userName;
 
   const Claim({
     required this.id,
@@ -31,6 +36,11 @@ class Claim {
     this.claimText,
     this.imageUrl,
     this.heatmapUrl,
+    this.status = 'PENDING',
+    this.rejectionReason,
+    this.reviewedAt,
+    this.documentUrl,
+    this.userName,
   });
 
   // GET /claims — list view (fewer fields)
@@ -38,12 +48,19 @@ class Claim {
     return Claim(
       id: json['id'],
       submittedAt: DateTime.parse(json['submitted_at']),
-      fraudLabel: json['fraud_label'],
-      riskScore: json['risk_score'],
+      fraudLabel: json['fraud_label'] ?? 'Pending',
+      riskScore: (json['risk_score'] as num?)?.toInt() ?? 0,
       damageType: json['damage_type'],
       severity: json['severity'],
       claimedDamage: json['claimed_damage'],
       claimedSeverity: json['claimed_severity'],
+      status: json['status'] ?? 'PENDING',
+      rejectionReason: json['rejection_reason'],
+      reviewedAt: json['reviewed_at'] == null
+          ? null
+          : DateTime.tryParse(json['reviewed_at']),
+      documentUrl: json['document_url'],
+      userName: json['user_name'],
     );
   }
 
@@ -52,8 +69,8 @@ class Claim {
     return Claim(
       id: json['id'],
       submittedAt: DateTime.parse(json['submitted_at']),
-      fraudLabel: json['fraud_label'],
-      riskScore: json['risk_score'],
+      fraudLabel: json['fraud_label'] ?? 'Pending',
+      riskScore: (json['risk_score'] as num?)?.toInt() ?? 0,
       damageType: json['damage_type'],
       severity: json['severity'],
       location: json['location'],
@@ -65,6 +82,13 @@ class Claim {
       claimText: json['claim_text'],
       imageUrl: json['image_url'],
       heatmapUrl: json['heatmap_url'],
+      status: json['status'] ?? 'PENDING',
+      rejectionReason: json['rejection_reason'],
+      reviewedAt: json['reviewed_at'] == null
+          ? null
+          : DateTime.tryParse(json['reviewed_at']),
+      documentUrl: json['document_url'],
+      userName: json['user_name'],
     );
   }
 
@@ -89,6 +113,10 @@ class Claim {
       similarityScore: (fraud['similarity_score'] as num?)?.toDouble(),
       imageUrl: img['image_url'],
       heatmapUrl: img['heatmap_url'],
+      status: json['status'] ?? 'PENDING',
+      rejectionReason: json['rejection_reason'],
+      documentUrl: json['document_url'],
+      userName: json['user_name'],
     );
   }
 }

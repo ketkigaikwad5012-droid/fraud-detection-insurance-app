@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
-import 'result_screen.dart';
 
 class SubmitClaimScreen extends StatefulWidget {
   final Function(int) onNavigate;
@@ -14,6 +13,7 @@ class SubmitClaimScreen extends StatefulWidget {
 
 class _SubmitClaimScreenState extends State<SubmitClaimScreen> {
   File? _imageFile;
+  File? _documentFile;
   final TextEditingController _textController = TextEditingController();
   bool  _loading = false;
   String? _error;
@@ -34,6 +34,7 @@ class _SubmitClaimScreenState extends State<SubmitClaimScreen> {
     } catch (e) {
       setState(() => _error = 'Could not pick image. Check permissions.');
     }
+
   }
 
 
@@ -79,21 +80,23 @@ class _SubmitClaimScreenState extends State<SubmitClaimScreen> {
 
   Future<void> _submitClaim() async {
     if (_imageFile == null) { setState(() => _error = 'Please upload a damage photo.'); return; }
-    final text = _textController.text.trim();
-    if (text.isEmpty) { setState(() => _error = 'Please enter the claim text.'); return; }
+    if (_documentFile == null) { setState(() => _error = 'Please upload the insurance PDF.'); return; }
 
     setState(() { _loading = true; _error = null; });
 
     try {
-      final claim = await ApiService.submitClaim(
+      await ApiService.submitClaim(
         _imageFile!,
-        text,
+        '',
+        document: _documentFile,
       );
       if (mounted) {
-        setState(() { _imageFile = null; _textController.clear(); });
-        await Navigator.push(context,
-          MaterialPageRoute(builder: (_) => ResultScreen(claim: claim)));
-        widget.onNavigate(2);
+        setState(() {
+          _imageFile = null;
+          _documentFile = null;
+          _textController.clear();
+        });
+        widget.onNavigate(1);
       }
     } catch (e) {
       setState(() => _error = e.toString().replaceAll('Exception: ', ''));
@@ -116,7 +119,7 @@ class _SubmitClaimScreenState extends State<SubmitClaimScreen> {
                 child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Submit Claim', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
                   SizedBox(height: 4),
-                  Text('Upload damage photo and claim PDF for analysis',
+                  Text('Upload your damage photo and insurance claim PDF',
                       style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
                 ]),
               ),
@@ -206,22 +209,40 @@ class _SubmitClaimScreenState extends State<SubmitClaimScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Claim text input (text-only flow)
-                  const Text('Claim Text *',
+                  const Text('Insurance Claim PDF *',
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF111827))),
                   const SizedBox(height: 4),
-                  const Text('Paste or type the claim text here (short description of the damage).',
+                  const Text('Tesseract will extract the claim text from this PDF.',
                       style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
                   const SizedBox(height: 10),
 
-                  TextFormField(
-                    controller: _textController,
-                    maxLines: 6,
-                    decoration: InputDecoration(
-                      hintText: 'E.g. Severe front collision, airbags deployed... ',
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  InkWell(
+                    onTap: () async {
+                      final file = await ApiService.pickPdf();
+                      if (file != null) setState(() => _documentFile = file);
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFD1D5DB)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.picture_as_pdf, color: Color(0xFFDC2626), size: 30),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _documentFile == null
+                                  ? 'Tap to select a PDF'
+                                  : _documentFile!.path.split(Platform.pathSeparator).last,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -245,12 +266,12 @@ class _SubmitClaimScreenState extends State<SubmitClaimScreen> {
                             SizedBox(width: 22, height: 22,
                               child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5)),
                             SizedBox(width: 12),
-                            Text('Analyzing claim...', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                            Text('Submitting claim...', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                           ])
                         : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Icon(Icons.search, size: 20),
                             SizedBox(width: 8),
-                            Text('Analyze for Fraud', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                            Text('Submit Claim', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                           ]),
                     ),
                   ),
@@ -268,8 +289,8 @@ class _SubmitClaimScreenState extends State<SubmitClaimScreen> {
                       Icon(Icons.info_outline, size: 16, color: Color(0xFF64748B)),
                       SizedBox(width: 8),
                       Expanded(child: Text(
-                        'Our AI system analyzes the damage photo and claim PDF to detect inconsistencies. '
-                        'The text is automatically extracted from your PDF.',
+                        'Your claim will be submitted to the insurance company for review. '
+                        'You can track its approval status in Claim Status.',
                         style: TextStyle(fontSize: 12, color: Color(0xFF64748B), height: 1.5),
                       )),
                     ]),

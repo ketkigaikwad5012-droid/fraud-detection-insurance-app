@@ -31,11 +31,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screens = [
-      DashboardScreen(user: _user, onNavigate: _onTabTapped),
-      SubmitClaimScreen(onNavigate: _onTabTapped),
-      AllClaimsScreen(),
-    ];
+    final screens = _user.isCompany
+        ? [
+            DashboardScreen(
+              user: _user,
+              onNavigate: (index) => _onTabTapped(index),
+            ),
+            const AllClaimsScreen(showHeatmap: true),
+          ]
+        : [
+            SubmitClaimScreen(onNavigate: _onTabTapped),
+            const AllClaimsScreen(statusOnly: true),
+          ];
 
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
@@ -62,26 +69,23 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _NavItem(
-                  icon: Icons.dashboard_outlined,
-                  activeIcon: Icons.dashboard,
-                  label: 'Dashboard',
+                  icon: _user.isCompany
+                      ? Icons.dashboard_outlined
+                      : Icons.add_circle_outline,
+                  activeIcon: _user.isCompany
+                      ? Icons.dashboard
+                      : Icons.add_circle,
+                  label: _user.isCompany ? 'Dashboard' : 'Submit',
                   isActive: _currentIndex == 0,
                   onTap: () => _onTabTapped(0),
                 ),
-                _NavItem(
-                  icon: Icons.add_circle_outline,
-                  activeIcon: Icons.add_circle,
-                  label: 'Submit',
-                  isActive: _currentIndex == 1,
-                  onTap: () => _onTabTapped(1),
-                  isPrimary: true,
-                ),
+                if (_user.isCompany) const SizedBox(width: 52),
                 _NavItem(
                   icon: Icons.history_outlined,
                   activeIcon: Icons.history,
                   label: 'History',
-                  isActive: _currentIndex == 2,
-                  onTap: () => _onTabTapped(2),
+                  isActive: _currentIndex == 1,
+                  onTap: () => _onTabTapped(1),
                 ),
               ],
             ),

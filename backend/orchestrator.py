@@ -114,7 +114,7 @@ def save_uploaded_file(upload_file, folder=UPLOAD_DIR):
 # PROCESS CLAIM
 # ============================================================
 
-def process_claim(image_path, db, extracted_text=None):
+def process_claim(image_path, db, extracted_text=None, claim=None):
 
     # ========================================================
     # STEP 1 - VALIDATE CLAIM TEXT
@@ -227,29 +227,22 @@ def process_claim(image_path, db, extracted_text=None):
     print("STEP 4: Saving claim to database...")
     print("=" * 50)
 
-    claim = Claim(
-        image_path=image_path,
-        claim_text=claim_text,
+    if claim is None:
+        claim = Claim(image_path=image_path, claim_text=claim_text)
+        db.add(claim)
 
-        damage_type=image_result.get("damage_type"),
-        severity=image_result.get("severity"),
-        location=image_result.get("location"),
-
-        claimed_damage=text_result.get("claimed_damage"),
-        claimed_severity=text_result.get("claimed_severity"),
-        claimed_location=text_result.get("claimed_location"),
-
-        fraud_label=fraud_result.get("fraud_label"),
-        risk_score=fraud_result.get("risk_score"),
-
-        mismatch_reasons=json.dumps(
-            fraud_result.get("mismatch_reasons", [])
-        ),
-
-        similarity_score=fraud_result.get("similarity_score"),
-    )
-
-    db.add(claim)
+    claim.image_path = image_path
+    claim.claim_text = claim_text
+    claim.damage_type = image_result.get("damage_type")
+    claim.severity = image_result.get("severity")
+    claim.location = image_result.get("location")
+    claim.claimed_damage = text_result.get("claimed_damage")
+    claim.claimed_severity = text_result.get("claimed_severity")
+    claim.claimed_location = text_result.get("claimed_location")
+    claim.fraud_label = fraud_result.get("fraud_label")
+    claim.risk_score = fraud_result.get("risk_score")
+    claim.mismatch_reasons = json.dumps(fraud_result.get("mismatch_reasons", []))
+    claim.similarity_score = fraud_result.get("similarity_score")
 
     db.commit()
 

@@ -1,7 +1,7 @@
 ﻿import os
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, URL, text
+from sqlalchemy import create_engine, URL, text, inspect
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker, declarative_base
 
@@ -43,6 +43,30 @@ def _create_engine_with_fallback():
 # back to SQLite to keep local development and terminal startup working without a
 # running MySQL server.
 engine = _create_engine_with_fallback()
+
+def ensure_schema():
+    """Add fields introduced after the original local database was created."""
+    inspector = inspect(engine)
+    additions = {
+        "users": {
+            "email": "VARCHAR(255)",
+            "role": "VARCHAR(30) NOT NULL DEFAULT 'user'",
+        },
+        "claims": {
+            "user_id": "INTEGER",
+            "status": "VARCHAR(30) NOT NULL DEFAULT 'PENDING'",
+            "rejection_reason": "VARCHAR(5000)",
+            "reviewed_at": "DATETIME",
+            "reviewed_by": "INTEGER",
+            "document_path": "VARCHAR(500)",
+        },
+    }
+    for table, columns in additions.items():
+        existing = {column["name"] for column in inspector.get_columns(table)}
+        for name, definition in columns.items():
+            if name not in existing:
+                with engine.begin() as connection:
+                    connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {definition}"))
 
 # Create database sessions
 SessionLocal = sessionmaker(

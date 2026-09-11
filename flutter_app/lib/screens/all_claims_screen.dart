@@ -5,7 +5,14 @@ import '../widgets/verdict_badge.dart';
 import 'result_screen.dart';
 
 class AllClaimsScreen extends StatefulWidget {
-  const AllClaimsScreen({super.key});
+  final bool showHeatmap;
+  final bool statusOnly;
+
+  const AllClaimsScreen({
+    super.key,
+    this.showHeatmap = false,
+    this.statusOnly = false,
+  });
 
   @override
   State<AllClaimsScreen> createState() => _AllClaimsScreenState();
@@ -61,11 +68,19 @@ class _AllClaimsScreenState extends State<AllClaimsScreen> {
 
   void _openClaim(Claim claim) async {
     try {
+      if (widget.showHeatmap && claim.status == 'PENDING') {
+        await ApiService.analyzeClaim(claim.id);
+      }
       final detail = await ApiService.getClaimDetail(claim.id);
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => ResultScreen(claim: detail)),
+          MaterialPageRoute(
+            builder: (_) => ResultScreen(
+              claim: detail,
+              showHeatmap: widget.showHeatmap,
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -192,8 +207,7 @@ class _AllClaimsScreenState extends State<AllClaimsScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Search bar
-                  Container(
+                  if (!widget.statusOnly) Container(
                     height: 42,
                     decoration: BoxDecoration(
                       color: const Color(0xFF1E293B),
@@ -223,8 +237,7 @@ class _AllClaimsScreenState extends State<AllClaimsScreen> {
               ),
             ),
 
-            // Filter chips
-            Container(
+            if (!widget.statusOnly) Container(
               color: const Color(0xFF0F172A),
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
               child: SingleChildScrollView(
@@ -360,7 +373,9 @@ class _AllClaimsScreenState extends State<AllClaimsScreen> {
                           final claim = filtered[i];
                           return Dismissible(
                             key: Key('claim_${claim.id}'),
-                            direction: DismissDirection.endToStart,
+                            direction: widget.statusOnly
+                                ? DismissDirection.none
+                                : DismissDirection.endToStart,
                             background: Container(
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 20),
@@ -379,7 +394,9 @@ class _AllClaimsScreenState extends State<AllClaimsScreen> {
                               return false;
                             },
                             child: GestureDetector(
-                              onTap: () => _openClaim(claim),
+                              onTap: widget.statusOnly
+                                  ? null
+                                  : () => _openClaim(claim),
                               child: Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
@@ -396,7 +413,7 @@ class _AllClaimsScreenState extends State<AllClaimsScreen> {
                                 child: Row(
                                   children: [
                                     // Risk score circle
-                                    Container(
+                                    if (!widget.statusOnly) Container(
                                       width: 48,
                                       height: 48,
                                       decoration: BoxDecoration(
@@ -446,7 +463,8 @@ class _AllClaimsScreenState extends State<AllClaimsScreen> {
                                               color: Color(0xFF9CA3AF),
                                             ),
                                           ),
-                                          if (claim.damageType != null) ...[
+                                          if (!widget.statusOnly &&
+                                              claim.damageType != null) ...[
                                             const SizedBox(height: 3),
                                             Text(
                                               '${claim.damageType} · ${claim.severity}',
@@ -465,12 +483,29 @@ class _AllClaimsScreenState extends State<AllClaimsScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.end,
                                       children: [
-                                        VerdictBadge(label: claim.fraudLabel),
+                                        if (!widget.statusOnly && widget.showHeatmap)
+                                          const Text(
+                                            'Analyze',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: Color(0xFF1D4ED8),
+                                            ),
+                                          ),
+                                        if (!widget.statusOnly && !widget.showHeatmap)
+                                          VerdictBadge(label: claim.fraudLabel),
                                         const SizedBox(height: 6),
-                                        const Icon(
-                                          Icons.arrow_forward_ios,
-                                          size: 12,
-                                          color: Color(0xFFD1D5DB),
+                                        Text(
+                                          claim.status,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: claim.status == 'APPROVED'
+                                                ? const Color(0xFF16A34A)
+                                                : claim.status == 'REJECTED'
+                                                    ? const Color(0xFFDC2626)
+                                                    : const Color(0xFFEA580C),
+                                          ),
                                         ),
                                       ],
                                     ),

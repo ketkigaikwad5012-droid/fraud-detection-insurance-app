@@ -56,11 +56,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _openClaim(Claim claim) async {
     try {
+      if (widget.user.isCompany && claim.status == 'PENDING') {
+        await ApiService.analyzeClaim(claim.id);
+      }
       final detail = await ApiService.getClaimDetail(claim.id);
       if (mounted) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => ResultScreen(claim: detail)),
+          MaterialPageRoute(
+            builder: (_) => ResultScreen(
+              claim: detail,
+              showHeatmap: widget.user.isCompany,
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -214,7 +222,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                         ),
                         GestureDetector(
-                          onTap: () => widget.onNavigate(2),
+                          onTap: () => widget.onNavigate(1),
                           child: const Text(
                             'View all →',
                             style: TextStyle(

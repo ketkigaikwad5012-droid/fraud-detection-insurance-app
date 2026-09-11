@@ -7,6 +7,12 @@ class Claim(Base):
     __tablename__ = "claims"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, nullable=True, index=True)
+    status = Column(String(30), nullable=False, default="PENDING")
+    rejection_reason = Column(String(5000))
+    reviewed_at = Column(DateTime(timezone=True))
+    reviewed_by = Column(Integer, nullable=True)
+    document_path = Column(String(500))
 
     submitted_at = Column(
         DateTime(timezone=True),
@@ -42,6 +48,8 @@ class User(Base):
         String(150),
         nullable=False
     )
+    email = Column(String(255), unique=True, nullable=True, index=True)
+    role = Column(String(30), nullable=False, default="user")
 
     number_plate = Column(
         String(20),
